@@ -23,6 +23,11 @@ Item {
     required property bool showSeparators
     required property string backgroundType
     required property bool isPlanar
+    property bool isSuspended: false
+
+    Binding on visible {
+        value: !compactRoot.isSuspended
+    }
 
     readonly property bool isVertical: layoutType === "vertical"
     readonly property bool customFont: effectiveFontSize > 0
@@ -30,14 +35,14 @@ Item {
     readonly property int hPadding: (isPlanar && backgroundType !== "transparent" && backgroundType !== "shadow") ? Math.round(Kirigami.Units.gridUnit * 0.75) : 0
     readonly property int vPadding: (isPlanar && backgroundType !== "transparent" && backgroundType !== "shadow") ? Math.round(Kirigami.Units.smallSpacing * 0.75) : 0
 
-    implicitWidth: compactRow.implicitWidth + (hPadding * 2)
-    implicitHeight: compactRow.implicitHeight + (vPadding * 2)
+    implicitWidth: compactRoot.isSuspended ? 0 : (compactRow.implicitWidth + (hPadding * 2))
+    implicitHeight: compactRoot.isSuspended ? 0 : (compactRow.implicitHeight + (vPadding * 2))
 
     signal toggleExpanded()
 
     Rectangle {
         id: desktopBg
-        visible: compactRoot.isPlanar && compactRoot.backgroundType !== "transparent" && compactRoot.backgroundType !== "shadow"
+        visible: !compactRoot.isSuspended && compactRoot.isPlanar && compactRoot.backgroundType !== "transparent" && compactRoot.backgroundType !== "shadow"
         anchors.centerIn: compactRow
         width: compactRow.implicitWidth + (compactRoot.hPadding * 2)
         height: compactRow.implicitHeight + (compactRoot.vPadding * 2)
@@ -58,6 +63,7 @@ Item {
 
     RowLayout {
         id: compactRow
+        visible: compactRoot.visible
         anchors.centerIn: parent
         spacing: Math.round(Kirigami.Units.gridUnit * 0.65)
 
@@ -187,7 +193,7 @@ Item {
     }
 
     RowLayout {
-        visible: !compactRow.metricsModel || compactRow.metricsModel.length === 0
+        visible: !compactRoot.isSuspended && (!compactRow.metricsModel || compactRow.metricsModel.length === 0)
         spacing: Kirigami.Units.smallSpacing
         Layout.fillHeight: true
 

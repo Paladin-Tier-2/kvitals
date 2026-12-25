@@ -4,6 +4,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.workspace.dbus as DBusWorkspace
 import "./sensors"
 import "./models"
 import "./models/ViewHelpers.js" as ViewHelpers
@@ -20,9 +21,20 @@ PlasmoidItem {
         return typeof s === "string" && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s);
     }
 
+    DBusWorkspace.DBusServiceWatcher {
+        id: suspensionWatcher
+        busType: DBusWorkspace.BusType.Session
+        watchedService: "org.local.kvitals_suspended"
+    }
+
     readonly property bool isPlanar: Plasmoid.formFactor === PlasmaCore.Types.Planar
-    Layout.preferredWidth: compactRepresentationItem ? compactRepresentationItem.implicitWidth : -1
+    readonly property bool isSuspended: suspensionWatcher.registered
+    Plasmoid.status: isSuspended ? PlasmaCore.Types.HiddenStatus : PlasmaCore.Types.ActiveStatus
+    visible: !isSuspended
+    Layout.preferredWidth: isSuspended ? 0 : (compactRepresentationItem ? compactRepresentationItem.implicitWidth : -1)
     Layout.preferredHeight: compactRepresentationItem ? compactRepresentationItem.implicitHeight : -1
+    Layout.minimumWidth: isSuspended ? 0 : -1
+    Layout.maximumWidth: isSuspended ? 0 : -1
 
     // Display and appearance properties
     property string displayMode: Plasmoid.configuration.displayMode
@@ -93,7 +105,7 @@ PlasmoidItem {
     // Deferred sensor loader
     Loader {
         id: sensorLoader
-        active: false
+        active: !root.isSuspended
         sourceComponent: Item {
             property alias discovery: _discovery
             property alias cpu:       _cpu
@@ -197,7 +209,7 @@ PlasmoidItem {
         id: sensorActivationTimer
         interval: 0
         repeat: false
-        onTriggered: sensorLoader.active = true
+        onTriggered: sensorLoader.active = !root.isSuspended
     }
 
     Component.onCompleted: {
@@ -434,7 +446,11 @@ PlasmoidItem {
 
     // Representations
     compactRepresentation: CompactView {
+        isSuspended: root.isSuspended
         metricsModel: root._compactItems
+        Binding on visible {
+            value: !root.isSuspended
+        }
         layoutType: root.layoutType
         backgroundType: root.backgroundType
         isPlanar: root.isPlanar
@@ -452,10 +468,12 @@ PlasmoidItem {
         showSeparators: root.showSeparators
         onToggleExpanded: root.expanded = !root.expanded
 
-        Layout.preferredWidth: implicitWidth
-        Layout.preferredHeight: implicitHeight
-        Layout.minimumWidth: implicitWidth
-        Layout.minimumHeight: implicitHeight
+        Layout.preferredWidth: root.isSuspended ? 0 : implicitWidth
+        Layout.preferredHeight: root.isSuspended ? 0 : implicitHeight
+        Layout.minimumWidth: root.isSuspended ? 0 : implicitWidth
+        Layout.minimumHeight: root.isSuspended ? 0 : implicitHeight
+        Layout.maximumWidth: root.isSuspended ? 0 : Infinity
+        Layout.maximumHeight: root.isSuspended ? 0 : Infinity
     }
 
     fullRepresentation: Loader {
