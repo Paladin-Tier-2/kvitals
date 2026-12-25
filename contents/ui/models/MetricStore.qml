@@ -167,6 +167,7 @@ Item {
             list.push(_createMetric("cpu.usage", {
                 value: s.cpu.cpuNumericValue,
                 displayValue: s.cpu.cpuValue,
+                color: "#e2e8ee",
                 label: cfg.cpuLabel,
                 subLabel: "Usage",
                 status: !isNaN(s.cpu.cpuNumericValue) ? "ready" : "loading"
@@ -175,6 +176,7 @@ Item {
             if (s.cpu.cpuFreqValue) {
                 list.push(_createMetric("cpu.freq", {
                     displayValue: s.cpu.cpuFreqValue,
+                    color: "#c5d0da",
                     label: cfg.cpuLabel,
                     subLabel: "Frequency",
                     status: s.cpu.cpuFreqValue !== "..." ? "ready" : "loading"
@@ -206,12 +208,17 @@ Item {
             }
 
             if (s.temp && s.temp.cpuTempValue && s.temp.cpuTempValue !== "--") {
+                var cTemp = s.temp.cpuTempNumericValue;
+                var cTempInt = Math.round(cTemp);
+                var cTempColor = (!isNaN(cTemp) && cTempInt >= 85) ? "#e06c6c"
+                    : (!isNaN(cTemp) && cTempInt >= 65) ? "#e0b060" : "#e2e8ee";
                 list.push(_createMetric("cpu.temp", {
-                    value: s.temp.cpuTempNumericValue,
+                    value: cTemp,
                     displayValue: s.temp.cpuTempValue,
+                    color: cTempColor,
                     label: "CPU",
                     subLabel: "CPU",
-                    status: !isNaN(s.temp.cpuTempNumericValue) ? "ready" : "unavailable"
+                    status: !isNaN(cTemp) ? "ready" : "unavailable"
                 }));
             }
 
@@ -244,7 +251,9 @@ Item {
             }));
 
             list.push(_createMetric("ram.used", {
-                displayValue: s.memory.ramValue,
+                displayValue: s.memory.ramUsedCompact,
+                popupDisplay: s.memory.ramValue,
+                color: "#8ebbd0",
                 label: cfg.ramLabel,
                 subLabel: "Used / Total",
                 status: s.memory.ramValue !== "..." ? "ready" : "loading"

@@ -19,6 +19,12 @@ Item {
         return Utils.formatBytes(ramUsedSensor.value) + "/" + Utils.formatBytes(ramTotalSensor.value) + "G";
     }
 
+    readonly property string ramUsedCompact: {
+        if (isNaN(ramPercentage))
+            return "...";
+        return Utils.formatBytes(ramUsedSensor.value) + "G";
+    }
+
     readonly property string ramPercentValue: isNaN(ramPercentage) ? "..." : Math.round(ramPercentage).toString().padStart(3) + "%"
 
     Sensors.Sensor {

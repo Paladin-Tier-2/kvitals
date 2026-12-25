@@ -65,7 +65,7 @@ Item {
         id: compactRow
         visible: compactRoot.visible
         anchors.centerIn: parent
-        spacing: Math.round(Kirigami.Units.gridUnit * 0.65)
+        spacing: 6
 
         readonly property var metricsModel: compactRoot.metricsModel
         readonly property bool useIcons: compactRoot.useIcons
@@ -132,25 +132,14 @@ Item {
         id: segRoot
         required property var segments
         property string parentKey: ""
-        spacing: 2
+        spacing: 6
 
         Repeater {
             model: segments
             delegate: Row {
                 required property var modelData
                 required property int index
-                spacing: 2
-
-                PlasmaComponents.Label {
-                    visible: index > 0
-                    text: "·"
-                    font.pixelSize: compactRow.customFont ? compactRow.effectiveFontSize : -1
-                    font.family: compactRow.fontFamily
-                    font.bold: compactRow.fontBold
-                    color: compactRow.baseTextColor
-                    opacity: compactRow.separatorOpacity
-                    anchors.verticalCenter: parent.verticalCenter
-                }
+                spacing: 3
 
                 Kirigami.Icon {
                     visible: !!modelData.icon && compactRow.useIcons
@@ -168,6 +157,7 @@ Item {
                     font.pixelSize: compactRow.customFont ? compactRow.effectiveFontSize : -1
                     font.family: compactRow.fontFamily
                     font.bold: compactRow.fontBold
+                    font.features: ({ "tnum": 1 })
                     color: compactRow.labelColor
                     opacity: compactRow.labelOpacity
                     anchors.verticalCenter: parent.verticalCenter
@@ -176,14 +166,11 @@ Item {
                     text: modelData.value
                     font.pixelSize: compactRow.customFont ? compactRow.effectiveFontSize : -1
                     font.family: compactRow.fontFamily
-                    font.bold: compactRow.fontBold
+                    font.weight: compactRow.fontBold ? Font.Bold : Font.Normal
+                    font.features: ({ "tnum": 1 })
                     color: modelData.color
                     horizontalAlignment: Text.AlignRight
                     anchors.verticalCenter: parent.verticalCenter
-                    // Row is a positioner, not a Layout: pad via plain `width`
-                    // (Layout.preferredWidth has no effect here). Width only
-                    // ever grows within the session to avoid reflow when a
-                    // fluctuating value crosses a digit-count boundary.
                     width: compactRow._stickyWidth(
                         segRoot.parentKey + ":" + (modelData.key !== undefined ? modelData.key : index),
                         implicitWidth)
@@ -226,15 +213,16 @@ Item {
             required property var modelData
             required property int index
 
-            spacing: Kirigami.Units.smallSpacing
+            spacing: 6
             Layout.fillHeight: true
 
             Rectangle {
                 visible: index > 0 && compactRow.showSeparators && !modelData.hideSeparator
                 width: 1
-                Layout.fillHeight: true
+                height: 13
+                Layout.alignment: Qt.AlignVCenter
                 color: compactRow.baseTextColor
-                opacity: compactRow.separatorOpacity
+                opacity: 0.18
             }
 
             Row {
@@ -259,7 +247,7 @@ Item {
 
             PlasmaComponents.Label {
                 visible: compactRow.useText
-                text: modelData.label
+                text: modelData.label || ""
                 font.pixelSize: compactRow.customFont ? compactRow.effectiveFontSize : -1
                 font.family: compactRow.fontFamily
                 color: compactRow.labelColor
@@ -273,11 +261,12 @@ Item {
                 text: modelData.value || ""
                 font.pixelSize: compactRow.customFont ? compactRow.effectiveFontSize : -1
                 font.family: compactRow.fontFamily
-                font.bold: compactRow.fontBold
+                font.weight: compactRow.fontBold ? Font.Bold : Font.Normal
+                font.features: ({ "tnum": 1 })
                 color: modelData.color || compactRow.baseTextColor
                 horizontalAlignment: Text.AlignRight
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: compactRow._stickyWidth(modelData.key || ("idx:" + index), implicitWidth)
+                Layout.preferredWidth: implicitWidth
             }
 
             SegmentsRow {
@@ -296,15 +285,16 @@ Item {
             required property var modelData
             required property int index
 
-            spacing: Kirigami.Units.smallSpacing
+            spacing: 6
             Layout.fillHeight: true
 
             Rectangle {
                 visible: index > 0 && compactRow.showSeparators && !modelData.hideSeparator
                 width: 1
-                Layout.fillHeight: true
+                height: 13
+                Layout.alignment: Qt.AlignVCenter
                 color: compactRow.baseTextColor
-                opacity: compactRow.separatorOpacity
+                opacity: 0.18
             }
 
             ColumnLayout {

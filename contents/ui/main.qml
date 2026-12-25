@@ -103,9 +103,11 @@ PlasmoidItem {
     }
 
     // Deferred sensor loader
+    property bool sensorsActivated: false
+
     Loader {
         id: sensorLoader
-        active: !root.isSuspended
+        active: root.sensorsActivated && !root.isSuspended
         sourceComponent: Item {
             property alias discovery: _discovery
             property alias cpu:       _cpu
@@ -209,7 +211,7 @@ PlasmoidItem {
         id: sensorActivationTimer
         interval: 0
         repeat: false
-        onTriggered: sensorLoader.active = !root.isSuspended
+        onTriggered: root.sensorsActivated = true
     }
 
     Component.onCompleted: {

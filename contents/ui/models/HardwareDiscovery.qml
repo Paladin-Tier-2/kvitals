@@ -107,7 +107,10 @@ Item {
                 root._dirty = true;
             }
         }
-        function onRowsRemoved() { root._dirty = true; }
+        function onRowsRemoved() {
+            root._dirty = false;
+            root._rebuildInventory();
+        }
         function onModelReset() { root._rebuildInventory(); }
         function onDataChanged() { root._dirty = true; }
     }
